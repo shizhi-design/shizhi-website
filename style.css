@@ -76,7 +76,7 @@ nav.main a:hover .zh,nav.main a:focus-visible .zh{opacity:1;transform:none}
 .formmsg{grid-column:1/-1;margin:0;font-size:14px;color:var(--accent);min-height:1em}
 dialog#pd{border:0;padding:0;width:min(1080px,92vw);max-height:90vh;background:#fff;color:var(--ink)}
 dialog#pd::backdrop{background:rgba(26,24,22,.6)}
-.pdbody{padding:56px 56px 64px;overflow:auto}
+.pdbody{padding:56px 56px 64px}
 .pdbody h3{font-size:26px;letter-spacing:.2em;margin:4px 0 10px}
 .pddesc{font-size:15px;line-height:2.1;color:var(--soft);max-width:720px;white-space:pre-line}
 .pdgal{margin-top:32px}
