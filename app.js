@@ -17,7 +17,7 @@ function meta(p){
 }
 var list=[];
 function card(p,i){
-  return '<article class="card" data-i="'+i+'"><div class="pic">'+pic(p)+'</div><div class="meta">'+(p.status?'<span class="tag">'+esc(p.status)+'</span>':'')+
+  return '<article class="card" data-i="'+i+'"><div class="pic">'+pic(p)+'</div><div class="meta">'+
     '<h3><button type="button" class="open" data-i="'+i+'">'+esc(p.title)+'</button></h3><span class="loc">'+meta(p)+'</span></div></article>';
 }
 function renderHome(box,projects){
@@ -26,7 +26,7 @@ function renderHome(box,projects){
   var fi=list.findIndex(function(p){return p.featured;}); if(fi<0)fi=0;
   var f=list[fi], rest=list.map(function(p,i){return i;}).filter(function(i){return i!==fi;}).slice(0,2);
   var h='<article class="feat" data-i="'+fi+'"><div class="pic">'+pic(f)+'</div><div class="ftxt">'+
-    (f.status?'<span class="tag">'+esc(f.status)+'</span>':'')+'<span class="cap">Featured Project</span><h3>'+esc(f.title)+'</h3>'+
+    '<span class="cap">Featured Project</span><h3>'+esc(f.title)+'</h3>'+
     '<dl>'+(clean(f.location)?'<dt>地區</dt><dd>'+esc(f.location)+'</dd>':'')+(clean(f.size)?'<dt>坪數</dt><dd>'+esc(f.size)+' 坪</dd>':'')+(f.category?'<dt>類型</dt><dd>'+esc(f.category)+'</dd>':'')+(mats(f).length?'<dt>材質</dt><dd>'+mats(f).slice(0,6).map(esc).join('・')+'</dd>':'')+'</dl>'+
     (f.summary?'<p style="white-space:pre-line">'+esc(f.summary)+'</p>':'')+'<button type="button" class="more-btn" data-i="'+fi+'">查看作品 →</button></div></article>';
   if(rest.length){h+='<div class="duo">'+rest.map(function(i){return card(list[i],i);}).join('')+'</div>';}
@@ -68,16 +68,50 @@ function showMat(p){
 }
 function openP(i){
   var p=list[i]; if(!p)return; var d=document.getElementById("pd");
-  document.getElementById("pdTag").textContent=p.status||"";
-  document.getElementById("pdTag").hidden=!p.status;
+  document.getElementById("pdTag").hidden=true;
   document.getElementById("pdTitle").textContent=p.title;
   document.getElementById("pdMeta").textContent=[p.category,clean(p.location),clean(p.size)?(clean(p.size)+" 坪"):""].filter(Boolean).join("・");
   document.getElementById("pdDesc").textContent=p.description||p.summary||"";
   showMat(p);
   var imgs=[]; if(p.cover)imgs.push(p.cover); (p.gallery||[]).forEach(function(g){var u=typeof g==="string"?g:(g&&g.image); if(u&&imgs.indexOf(u)<0)imgs.push(u);});
-  document.getElementById("pdGal").innerHTML=imgs.map(function(u){return '<a href="'+esc(im(u,2400))+'" target="_blank" rel="noopener"><img src="'+esc(im(u,1200))+'" alt="'+esc(p.title)+'" loading="lazy" decoding="async"></a>';}).join("");
+  gal(imgs,p.title);
   if(d.showModal)d.showModal(); else d.setAttribute("open","");
 }
+/* 作品照片：一次看一張，左右切換（按鈕、鍵盤方向鍵、手機左右滑），下方一排小圖可以直接點 */
+var G={imgs:[],i:0,title:""};
+function gal(imgs,title){
+  G.imgs=imgs; G.i=0; G.title=title||"";
+  var box=document.getElementById("pdGal");
+  if(!imgs.length){box.innerHTML="";return;}
+  var many=imgs.length>1;
+  box.innerHTML='<div class="pv">'+
+    '<img class="pvimg" id="pvImg" alt="" decoding="async">'+
+    (many?'<button type="button" class="pvbtn prev" id="pvPrev" aria-label="上一張"><span aria-hidden="true">‹</span></button><button type="button" class="pvbtn next" id="pvNext" aria-label="下一張"><span aria-hidden="true">›</span></button>':'')+
+    '<span class="pvcount" id="pvCount"></span></div>'+
+    (many?'<div class="pvthumbs" id="pvThumbs">'+imgs.map(function(u,i){return '<button type="button" class="pvt" data-g="'+i+'" aria-label="第 '+(i+1)+' 張"><img src="'+esc(im(u,300))+'" alt="" loading="lazy" decoding="async"></button>';}).join("")+'</div>':'');
+  show(0);
+}
+function show(i){
+  var n=G.imgs.length; if(!n)return; G.i=(i+n)%n;
+  var img=document.getElementById("pvImg"); img.src=im(G.imgs[G.i],2000); img.alt=G.title+"（第 "+(G.i+1)+" 張）";
+  document.getElementById("pvCount").textContent=n>1?(G.i+1)+" / "+n:"";
+  var th=document.getElementById("pvThumbs");
+  if(th){[].forEach.call(th.children,function(b,k){var on=k===G.i;b.classList.toggle("on",on);b.setAttribute("aria-current",on?"true":"false");if(on&&b.scrollIntoView){var l=b.offsetLeft-(th.clientWidth-b.offsetWidth)/2;th.scrollTo?th.scrollTo({left:l,behavior:"smooth"}):(th.scrollLeft=l);}});}
+  if(n>1){var pre=new Image();pre.src=im(G.imgs[(G.i+1)%n],2000);}
+}
+document.addEventListener("click",function(e){
+  if(e.target.closest("#pvPrev"))show(G.i-1);
+  else if(e.target.closest("#pvNext"))show(G.i+1);
+  else{var t=e.target.closest(".pvt"); if(t)show(+t.getAttribute("data-g"));}
+});
+document.addEventListener("keydown",function(e){
+  var d=document.getElementById("pd"); if(!d||!d.open||G.imgs.length<2)return;
+  if(e.key==="ArrowLeft"){e.preventDefault();show(G.i-1);} else if(e.key==="ArrowRight"){e.preventDefault();show(G.i+1);}
+});
+(function(){var x0=null,y0=0;
+  document.addEventListener("touchstart",function(e){var v=e.target.closest(".pv"); x0=v&&e.touches.length===1?e.touches[0].clientX:null; if(x0!==null)y0=e.touches[0].clientY;},{passive:true});
+  document.addEventListener("touchend",function(e){if(x0===null)return; var t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0; x0=null; if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)show(G.i+(dx<0?1:-1));},{passive:true});
+})();
 document.addEventListener("click",function(e){
   var t=e.target.closest("[data-i]"); if(t&&t.closest("#projects,#archive")){openP(+t.getAttribute("data-i"));}
 });
