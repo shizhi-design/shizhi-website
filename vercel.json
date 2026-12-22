@@ -3,6 +3,7 @@
   "cleanUrls": false,
   "rewrites": [
     { "source": "/admin", "destination": "https://shizhi-admin.vercel.app/admin" },
+    { "source": "/admin/", "destination": "https://shizhi-admin.vercel.app/admin" },
     { "source": "/admin/:path*", "destination": "https://shizhi-admin.vercel.app/admin/:path*" }
   ],
   "headers": [

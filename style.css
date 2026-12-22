@@ -18,9 +18,14 @@ nav.main{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);borde
 .head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:22px 40px 14px;max-width:1320px;margin:0 auto}
 .brand{display:flex;flex-direction:column;align-items:center;gap:0}
 .brand .word{font-family:'Jost',sans-serif;font-weight:300;font-size:32px;letter-spacing:.3em;padding-left:.3em;word-spacing:-.1em;line-height:1;margin-top:18px}
-.brand .cn{font-family:'Noto Serif TC',serif;font-weight:400;font-size:20px;letter-spacing:.6em;padding-left:.6em;line-height:1;margin-top:16px}
-.brand .cn + .word{margin-top:12px}
 .brand .sub{font-family:'Jost',sans-serif;font-weight:300;font-size:14px;letter-spacing:.42em;padding-left:.42em;color:var(--soft);margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+/* 頁首標誌：跟營運系統登入頁同一個樣子（中文在上，英文平均分散） */
+.brand .txt{display:inline-grid;justify-items:center;margin-top:16px}
+.brand .cn{font-family:'Noto Serif TC',serif;font-weight:400;font-size:30px;letter-spacing:.42em;margin-right:-.42em;line-height:1;white-space:nowrap}
+.brand .sp{display:flex;justify-content:space-between;width:0;min-width:66.6%;letter-spacing:0;padding:0;border:0;white-space:nowrap}
+.brand .sp i{font-style:normal}
+.brand .word.sp{font-size:15px;margin-top:13px;color:var(--ink)}
+.brand .sub.sp{font-size:10px;margin-top:9px;color:var(--soft)}
 .head .right{justify-self:end;font-size:13px;letter-spacing:.25em}
 .head .left{font-size:13px;letter-spacing:.25em;color:var(--soft)}
 nav.main{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 48px;padding:6px 20px 14px;font-size:14px;letter-spacing:.3em}
