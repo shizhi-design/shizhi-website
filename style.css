@@ -32,7 +32,7 @@ nav.main a{padding:6px 0;border-bottom:1px solid transparent}
 nav.main a:hover{border-color:var(--ink)}
 nav.main a{display:inline-grid;place-items:center;min-height:44px}
 /* 五個選單一樣寬：中間的 PROCESS 正好對齊上面的標誌（手機版照舊換行） */
-@media (min-width:601px){nav.main{display:grid;grid-template-columns:repeat(5,minmax(0,180px));justify-content:center;column-gap:0}nav.main a{justify-self:center}}
+nav.main{display:grid;grid-template-columns:repeat(5,minmax(0,180px));justify-content:center;column-gap:0}nav.main a{justify-self:center}
 nav.main a>span{grid-area:1/1;transition:opacity .35s,transform .35s}
 nav.main .en{font-family:'Jost',sans-serif;font-weight:400;font-size:14px;letter-spacing:.3em;padding-left:.3em;text-transform:uppercase}
 nav.main .zh{font-size:14px;letter-spacing:.3em;padding-left:.3em;opacity:0;transform:translateY(6px)}
@@ -241,7 +241,7 @@ footer{background:var(--sand);padding:72px 0 36px;color:var(--soft)}
 @media (max-width:600px){.agrid{grid-template-columns:1fr}}
 
 @media (max-width:600px){
- nav.main{gap:0 12px;padding:8px 10px 10px;flex-wrap:nowrap}
+ nav.main{gap:0;padding:8px 10px 10px}
  nav.main .en{font-size:11px;letter-spacing:.1em;padding-left:.1em}
  nav.main .zh{font-size:11px;letter-spacing:.1em;padding-left:.1em}
  .glyph{padding:24px 10px}
@@ -253,3 +253,7 @@ footer{background:var(--sand);padding:72px 0 36px;color:var(--soft)}
 }
 /* 作品材質標籤 */
 .pdmat{margin:22px 0 4px}.pdmat .mcap{display:block;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--soft);margin-bottom:10px}.pdmat ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.pdmat li{font-size:13px;letter-spacing:.08em;padding:5px 12px;border:1px solid var(--line);background:var(--sand);color:var(--ink)}
+/* 置中的字：字距會在最後一個字後面多留一格，左邊補一樣的距離，看起來才會真的在正中間 */
+.sh .cap,.svc .cap,.glyph .cap,.band .cap{padding-left:.32em}.sh h2{padding-left:.2em}.step .n{padding-left:.2em}.glyph h3{padding-left:.2em}.more .link{padding-left:.25em}
+@media (max-width:960px){.head .left{padding-left:.25em}}
+@media (max-width:600px){.glyph h3{padding-left:.08em}}
