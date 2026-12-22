@@ -26,7 +26,8 @@ nav.main{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);borde
 .brand .sp i{font-style:normal}
 .brand .word.sp{font-size:15px;margin-top:13px;color:var(--ink)}
 .brand .sub.sp{font-size:10px;margin-top:9px;color:var(--soft)}
-.head .right{justify-self:end;font-size:13px;letter-spacing:.25em}
+.head .right{justify-self:end;font-size:13px;letter-spacing:.25em;color:var(--soft);text-decoration:none;padding:6px 0;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
+.head .right:hover,.head .right:focus-visible{color:var(--ink);border-color:var(--ink)}
 .head .left{font-size:13px;letter-spacing:.25em;color:var(--soft)}
 nav.main{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 48px;padding:6px 20px 14px;font-size:14px;letter-spacing:.3em}
 nav.main a{padding:6px 0;border-bottom:1px solid transparent}
@@ -200,6 +201,7 @@ footer{background:var(--sand);padding:72px 0 36px;color:var(--soft)}
  .pa-in{grid-template-columns:1fr;gap:48px}
  .head{grid-template-columns:1fr;justify-items:center;gap:12px}
  .head .left,.head .right{justify-self:center}
+ .head .right{display:none}
  .hero-inner,.cgrid{grid-template-columns:1fr}
  .hero-text{padding:64px 28px}
  .hero-art{min-height:360px}
