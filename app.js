@@ -1,0 +1,116 @@
+(function(){
+"use strict";
+// 營運系統（官網作品後台）的公開網址：作品從這裡讀，預約表單也送一份到這裡
+// 十秩自己的營運系統（官網 /admin 轉過去，同一個網址，不用跨網站）
+var OPS="/admin/api/public/website/shizhi";
+var ART={"住宅新成屋": "<svg viewBox=\"0 0 300 300\" fill=\"none\" stroke=\"#1a1816\" stroke-width=\"1.2\" aria-hidden=\"true\"><path d=\"M20 240 H280\"/><path d=\"M40 240 V200 Q40 186 54 186 H200 Q214 186 214 200 V240 M40 212 H214 M52 186 V160 Q52 150 62 150 H192 Q202 150 202 160 V186\"/><path d=\"M240 240 V120 M225 120 H255 L248 92 H232 Z\"/><path d=\"M70 120 H190 V60 H70 Z M130 60 V120\" stroke=\"#b9ad9a\"/></svg>", "老屋翻新": "<svg viewBox=\"0 0 300 300\" fill=\"none\" stroke=\"#1a1816\" stroke-width=\"1.2\" aria-hidden=\"true\"><path d=\"M20 250 H280\"/><path d=\"M90 250 V120 A60 60 0 0 1 210 120 V250\"/><path d=\"M104 250 V124 A46 46 0 0 1 196 124 V250\" stroke=\"#b9ad9a\"/><path d=\"M130 250 V222 H170 V250 M126 222 H174\"/><path d=\"M40 250 V60 M260 250 V60 M40 60 H260\" stroke=\"#b9ad9a\"/></svg>", "商業空間": "<svg viewBox=\"0 0 300 300\" fill=\"none\" stroke=\"#1a1816\" stroke-width=\"1.2\" aria-hidden=\"true\"><path d=\"M20 250 H280\"/><path d=\"M50 250 V170 H250 V250 M50 186 H250\"/><path d=\"M90 30 V100 M150 30 V100 M210 30 V100\"/><path d=\"M76 100 Q90 82 104 100 Z M136 100 Q150 82 164 100 Z M196 100 Q210 82 224 100 Z\"/><path d=\"M80 170 V154 H100 V170 M190 170 V148 Q190 140 198 140 H206 Q214 140 214 148 V170\" stroke=\"#b9ad9a\"/></svg>", "局部改造": "<svg viewBox=\"0 0 300 300\" fill=\"none\" stroke=\"#1a1816\" stroke-width=\"1.2\" aria-hidden=\"true\"><path d=\"M20 250 H280\"/><path d=\"M40 40 H260\"/><path d=\"M60 40 C54 120 70 180 56 250 M80 40 C74 130 92 190 78 250 M100 40 C96 120 108 200 100 250\"/><path d=\"M240 40 C246 120 230 180 244 250 M220 40 C226 130 208 190 222 250 M200 40 C204 120 192 200 200 250\"/><path d=\"M120 60 H180 V200 H120 Z M150 60 V200 M120 130 H180\" stroke=\"#b9ad9a\"/></svg>"};
+// 照片已經在上傳時縮好（長邊 2000 像素），直接用原網址
+function im(u,w){return u;}
+function clean(s){s=String(s==null?"":s).trim(); return /^\[.*\]$/.test(s)?"":s;}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function pic(p){
+  if(p.cover){return '<img src="'+esc(im(p.cover,1400))+'" alt="'+esc(p.title)+'" loading="lazy" decoding="async">';}
+  return ART[p.category]||ART["住宅新成屋"];
+}
+function meta(p){
+  return [p.category,clean(p.location),clean(p.size)?(clean(p.size)+" 坪"):""].filter(Boolean).map(esc).join("・");
+}
+var list=[];
+function card(p,i){
+  return '<article class="card" data-i="'+i+'"><div class="pic">'+pic(p)+'</div><div class="meta">'+(p.status?'<span class="tag">'+esc(p.status)+'</span>':'')+
+    '<h3><button type="button" class="open" data-i="'+i+'">'+esc(p.title)+'</button></h3><span class="loc">'+meta(p)+'</span></div></article>';
+}
+function renderHome(box,projects){
+  list=projects;
+  if(!list.length){box.innerHTML='<p class="empty">作品即將公開，敬請期待。</p>';return;}
+  var fi=list.findIndex(function(p){return p.featured;}); if(fi<0)fi=0;
+  var f=list[fi], rest=list.map(function(p,i){return i;}).filter(function(i){return i!==fi;}).slice(0,2);
+  var h='<article class="feat" data-i="'+fi+'"><div class="pic">'+pic(f)+'</div><div class="ftxt">'+
+    (f.status?'<span class="tag">'+esc(f.status)+'</span>':'')+'<span class="cap">Featured Project</span><h3>'+esc(f.title)+'</h3>'+
+    '<dl>'+(clean(f.location)?'<dt>地區</dt><dd>'+esc(f.location)+'</dd>':'')+(clean(f.size)?'<dt>坪數</dt><dd>'+esc(f.size)+' 坪</dd>':'')+(f.category?'<dt>類型</dt><dd>'+esc(f.category)+'</dd>':'')+(mats(f).length?'<dt>材質</dt><dd>'+mats(f).slice(0,6).map(esc).join('・')+'</dd>':'')+'</dl>'+
+    (f.summary?'<p style="white-space:pre-line">'+esc(f.summary)+'</p>':'')+'<button type="button" class="more-btn" data-i="'+fi+'">查看作品 →</button></div></article>';
+  if(rest.length){h+='<div class="duo">'+rest.map(function(i){return card(list[i],i);}).join('')+'</div>';}
+  box.innerHTML=h;
+  var all=document.getElementById("allBtn"), note=document.getElementById("moreNote");
+  if(all&&list.length>3){all.hidden=false; if(note)note.textContent="以上為精選作品，更多過往案例請見全部作品。";}
+}
+var CATS=["住宅新成屋","老屋翻新","商業空間","局部改造"];
+function renderArchive(box,projects){
+  list=projects; var cat="全部";
+  var tabs=document.getElementById("tabs");
+  var used=CATS.filter(function(c){return list.some(function(p){return p.category===c;});});
+  function draw(){
+    var items=list.map(function(p,i){return [p,i];}).filter(function(x){return cat==="全部"||x[0].category===cat;});
+    box.innerHTML=items.length?items.map(function(x){return card(x[0],x[1]);}).join(''):'<p class="empty">作品即將公開，敬請期待。</p>';
+    tabs.innerHTML=(used.length>1?["全部"].concat(used):[]).map(function(c){return '<button type="button" class="tab'+(c===cat?' on':'')+'" data-cat="'+esc(c)+'" aria-pressed="'+(c===cat)+'">'+esc(c)+'</button>';}).join('');
+  }
+  tabs.addEventListener("click",function(e){var b=e.target.closest(".tab"); if(b){cat=b.getAttribute("data-cat"); draw();}});
+  draw();
+}
+function render(projects){
+  var ps=(projects||[]).filter(function(p){return p&&p.title&&p.published!==false;});
+  var home=document.getElementById("projects"), arc=document.getElementById("archive");
+  if(home)renderHome(home,ps); if(arc)renderArchive(arc,ps);
+}
+/* 材質清單（後台填的），作品頁顯示成一排標籤 */
+function mats(p){return (Array.isArray(p&&p.materials)?p.materials:[]).map(function(m){return String(m||"").trim();}).filter(Boolean);}
+function showMat(p){
+  var desc=document.getElementById("pdDesc"); if(!desc)return;
+  if(!document.getElementById("szMatCss")){var st=document.createElement("style");st.id="szMatCss";
+    st.textContent=".pdmat{margin:22px 0 4px}.pdmat .mcap{display:block;font-family:Jost,sans-serif;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--soft,#5c5750);margin-bottom:10px}.pdmat ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.pdmat li{font-size:13px;letter-spacing:.08em;padding:5px 12px;border:1px solid var(--line,#dcd6cc);background:var(--sand,#f4efe7);color:var(--ink,#1a1816)}";
+    document.head.appendChild(st);}
+  var box=document.getElementById("pdMat");
+  if(!box){box=document.createElement("div");box.id="pdMat";box.className="pdmat";desc.parentNode.insertBefore(box,desc.nextSibling);}
+  var m=mats(p); box.hidden=!m.length; box.textContent="";
+  if(!m.length)return;
+  var cap=document.createElement("span");cap.className="mcap";cap.textContent="Materials・材質";box.appendChild(cap);
+  var ul=document.createElement("ul");m.forEach(function(x){var li=document.createElement("li");li.textContent=x;ul.appendChild(li);});box.appendChild(ul);
+}
+function openP(i){
+  var p=list[i]; if(!p)return; var d=document.getElementById("pd");
+  document.getElementById("pdTag").textContent=p.status||"";
+  document.getElementById("pdTag").hidden=!p.status;
+  document.getElementById("pdTitle").textContent=p.title;
+  document.getElementById("pdMeta").textContent=[p.category,clean(p.location),clean(p.size)?(clean(p.size)+" 坪"):""].filter(Boolean).join("・");
+  document.getElementById("pdDesc").textContent=p.description||p.summary||"";
+  showMat(p);
+  var imgs=[]; if(p.cover)imgs.push(p.cover); (p.gallery||[]).forEach(function(g){var u=typeof g==="string"?g:(g&&g.image); if(u&&imgs.indexOf(u)<0)imgs.push(u);});
+  document.getElementById("pdGal").innerHTML=imgs.map(function(u){return '<a href="'+esc(im(u,2400))+'" target="_blank" rel="noopener"><img src="'+esc(im(u,1200))+'" alt="'+esc(p.title)+'" loading="lazy" decoding="async"></a>';}).join("");
+  if(d.showModal)d.showModal(); else d.setAttribute("open","");
+}
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-i]"); if(t&&t.closest("#projects,#archive")){openP(+t.getAttribute("data-i"));}
+});
+var pd=document.getElementById("pd");
+document.getElementById("pdClose").addEventListener("click",function(){pd.close();});
+pd.addEventListener("click",function(e){if(e.target===pd)pd.close();});
+
+function applySite(d){
+  document.querySelectorAll("[data-site]").forEach(function(el){var v=d[el.getAttribute("data-site")]; if(v==null||v==="")return; el.textContent=v; var k=el.getAttribute("data-kind"); if(k==="tel")el.href="tel:"+String(v).replace(/[^0-9+]/g,""); if(k==="mail")el.href="mailto:"+v; if(k==="map")el.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(v);});
+  document.querySelectorAll("dd").forEach(function(dd){if(/^\[.*\]$/.test(dd.textContent.trim())){dd.hidden=true; if(dd.previousElementSibling)dd.previousElementSibling.hidden=true;}});
+  document.querySelectorAll("[data-link]").forEach(function(el){var v=d[el.getAttribute("data-link")]; if(v){el.href=v;el.target="_blank";el.rel="noopener";} else {el.hidden=true;}});
+  var fol=document.getElementById("follow"); if(fol&&!fol.querySelector("a:not([hidden])"))fol.hidden=true;
+}
+function get(u){return fetch(u,{cache:"no-cache"}).then(function(r){if(!r.ok)throw r;return r.json();});}
+get("/content/site.json").then(applySite).catch(function(){});
+// 作品：先讀營運系統（已發布的作品）；讀不到（逾時、錯誤）就退回讀原本的 /content/projects.json
+function getOps(u){
+  var ctl=window.AbortController?new AbortController():null, t=setTimeout(function(){if(ctl)ctl.abort();},6000);
+  return fetch(u,ctl?{signal:ctl.signal}:{}).then(function(r){clearTimeout(t);if(!r.ok)throw r;return r.json();},function(e){clearTimeout(t);throw e;})
+  .then(function(d){if(!d||!Array.isArray(d.projects))throw d;return d;});
+}
+getOps(OPS+"/projects").catch(function(){return get("/content/projects.json");})
+.then(function(d){render(d.projects);}).catch(function(){render([]);});
+
+// 預約表單：送到營運系統（建立客戶、提醒負責人、寄 Email 通知）
+var form=document.getElementById("contactForm"), msg=document.getElementById("formMsg"), btn=document.getElementById("send");
+if(form)form.addEventListener("submit",function(e){
+  e.preventDefault(); btn.disabled=true; msg.textContent="傳送中…";
+  var body=new URLSearchParams(new FormData(form)).toString();
+  fetch(OPS+"/booking",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body})
+  .then(function(r){if(!r.ok)throw r; form.reset(); msg.textContent="已收到您的預約，我們會盡快與您聯繫。";})
+  .catch(function(){msg.textContent="傳送失敗，請稍後再試，或直接來電／LINE 聯絡我們。";})
+  .finally(function(){btn.disabled=false;});
+});
+
+})();

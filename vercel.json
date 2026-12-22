@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": false,
+  "rewrites": [
+    { "source": "/admin", "destination": "https://shizhi-admin.vercel.app/admin" },
+    { "source": "/admin/:path*", "destination": "https://shizhi-admin.vercel.app/admin/:path*" }
+  ],
+  "headers": [
+    { "source": "/images/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }] }
+  ]
+}
