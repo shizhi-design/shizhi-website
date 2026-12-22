@@ -32,6 +32,8 @@ nav.main{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 48px;padding
 nav.main a{padding:6px 0;border-bottom:1px solid transparent}
 nav.main a:hover{border-color:var(--ink)}
 nav.main a{display:inline-grid;place-items:center;min-height:44px}
+/* 五個選單一樣寬：中間的 PROCESS 正好對齊上面的標誌（手機版照舊換行） */
+@media (min-width:601px){nav.main{display:grid;grid-template-columns:repeat(5,minmax(0,180px));justify-content:center;column-gap:0}nav.main a{justify-self:center}}
 nav.main a>span{grid-area:1/1;transition:opacity .35s,transform .35s}
 nav.main .en{font-family:'Jost',sans-serif;font-weight:400;font-size:14px;letter-spacing:.3em;padding-left:.3em;text-transform:uppercase}
 nav.main .zh{font-size:14px;letter-spacing:.3em;padding-left:.3em;opacity:0;transform:translateY(6px)}
