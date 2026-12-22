@@ -222,7 +222,8 @@ footer{background:var(--sand);padding:72px 0 36px;color:var(--soft)}
  .pa,.works,.services,.process,.contact{padding-top:96px;padding-bottom:96px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-@media (max-width:600px){.steps{grid-template-columns:1fr}.step:nth-child(odd){border-right:0}}
+/* 手機：工作流程兩個一排的小卡片，不要一個一個佔滿整個畫面 */
+@media (max-width:600px){.step{padding:26px 6px 24px}.step .ic{width:46px;height:46px;margin-bottom:12px}.step .ic svg{width:28px;height:28px}.step .n{font-size:14px}.step h3{font-size:14.5px;letter-spacing:.08em;padding-left:.08em;margin:4px 0 6px}.step p{font-size:12px;line-height:1.7;letter-spacing:0;text-wrap:balance}}
 
 /* all projects page */
 .page-head{text-align:center;padding:88px 40px 24px}
