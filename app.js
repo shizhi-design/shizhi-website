@@ -4,12 +4,10 @@
 // 十秩自己的營運系統（官網 /admin 轉過去，同一個網址，不用跨網站）
 var OPS="/admin/api/public/website/shizhi";
 var ART={"住宅新成屋": "<svg viewBox=\"0 0 300 300\" fill=\"none\" stroke=\"#1a1816\" stroke-width=\"1.2\" aria-hidden=\"true\"><path d=\"M20 240 H280\"/><path d=\"M40 240 V200 Q40 186 54 186 H200 Q214 186 214 200 V240 M40 212 H214 M52 186 V160 Q52 150 62 150 H192 Q202 150 202 160 V186\"/><path d=\"M240 240 V120 M225 120 H255 L248 92 H232 Z\"/><path d=\"M70 120 H190 V60 H70 Z M130 60 V120\" stroke=\"#b9ad9a\"/></svg>", "老屋翻新": "<svg viewBox=\"0 0 300 300\" fill=\"none\" stroke=\"#1a1816\" stroke-width=\"1.2\" aria-hidden=\"true\"><path d=\"M20 250 H280\"/><path d=\"M90 250 V120 A60 60 0 0 1 210 120 V250\"/><path d=\"M104 250 V124 A46 46 0 0 1 196 124 V250\" stroke=\"#b9ad9a\"/><path d=\"M130 250 V222 H170 V250 M126 222 H174\"/><path d=\"M40 250 V60 M260 250 V60 M40 60 H260\" stroke=\"#b9ad9a\"/></svg>", "商業空間": "<svg viewBox=\"0 0 300 300\" fill=\"none\" stroke=\"#1a1816\" stroke-width=\"1.2\" aria-hidden=\"true\"><path d=\"M20 250 H280\"/><path d=\"M50 250 V170 H250 V250 M50 186 H250\"/><path d=\"M90 30 V100 M150 30 V100 M210 30 V100\"/><path d=\"M76 100 Q90 82 104 100 Z M136 100 Q150 82 164 100 Z M196 100 Q210 82 224 100 Z\"/><path d=\"M80 170 V154 H100 V170 M190 170 V148 Q190 140 198 140 H206 Q214 140 214 148 V170\" stroke=\"#b9ad9a\"/></svg>", "局部改造": "<svg viewBox=\"0 0 300 300\" fill=\"none\" stroke=\"#1a1816\" stroke-width=\"1.2\" aria-hidden=\"true\"><path d=\"M20 250 H280\"/><path d=\"M40 40 H260\"/><path d=\"M60 40 C54 120 70 180 56 250 M80 40 C74 130 92 190 78 250 M100 40 C96 120 108 200 100 250\"/><path d=\"M240 40 C246 120 230 180 244 250 M220 40 C226 130 208 190 222 250 M200 40 C204 120 192 200 200 250\"/><path d=\"M120 60 H180 V200 H120 Z M150 60 V200 M120 130 H180\" stroke=\"#b9ad9a\"/></svg>"};
-// 照片已經在上傳時縮好（長邊 2000 像素），直接用原網址
-function im(u,w){return u;}
 function clean(s){s=String(s==null?"":s).trim(); return /^\[.*\]$/.test(s)?"":s;}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function pic(p){
-  if(p.cover){return '<img src="'+esc(im(p.cover,1400))+'" alt="'+esc(p.title)+'" loading="lazy" decoding="async">';}
+  if(p.cover){return '<img src="'+esc(p.cover)+'" alt="'+esc(p.title)+'" loading="lazy" decoding="async">';}
   return ART[p.category]||ART["住宅新成屋"];
 }
 function meta(p){
@@ -56,9 +54,6 @@ function render(projects){
 function mats(p){return (Array.isArray(p&&p.materials)?p.materials:[]).map(function(m){return String(m||"").trim();}).filter(Boolean);}
 function showMat(p){
   var desc=document.getElementById("pdDesc"); if(!desc)return;
-  if(!document.getElementById("szMatCss")){var st=document.createElement("style");st.id="szMatCss";
-    st.textContent=".pdmat{margin:22px 0 4px}.pdmat .mcap{display:block;font-family:Jost,sans-serif;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--soft,#5c5750);margin-bottom:10px}.pdmat ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.pdmat li{font-size:13px;letter-spacing:.08em;padding:5px 12px;border:1px solid var(--line,#dcd6cc);background:var(--sand,#f4efe7);color:var(--ink,#1a1816)}";
-    document.head.appendChild(st);}
   var box=document.getElementById("pdMat");
   if(!box){box=document.createElement("div");box.id="pdMat";box.className="pdmat";desc.parentNode.insertBefore(box,desc.nextSibling);}
   var m=mats(p); box.hidden=!m.length; box.textContent="";
@@ -68,7 +63,6 @@ function showMat(p){
 }
 function openP(i){
   var p=list[i]; if(!p)return; var d=document.getElementById("pd");
-  document.getElementById("pdTag").hidden=true;
   document.getElementById("pdTitle").textContent=p.title;
   document.getElementById("pdMeta").textContent=[p.category,clean(p.location),clean(p.size)?(clean(p.size)+" 坪"):""].filter(Boolean).join("・");
   document.getElementById("pdDesc").textContent=p.description||p.summary||"";
@@ -88,16 +82,16 @@ function gal(imgs,title){
     '<img class="pvimg" id="pvImg" alt="" decoding="async">'+
     (many?'<button type="button" class="pvbtn prev" id="pvPrev" aria-label="上一張"><span aria-hidden="true">‹</span></button><button type="button" class="pvbtn next" id="pvNext" aria-label="下一張"><span aria-hidden="true">›</span></button>':'')+
     '<span class="pvcount" id="pvCount"></span></div>'+
-    (many?'<div class="pvthumbs" id="pvThumbs">'+imgs.map(function(u,i){return '<button type="button" class="pvt" data-g="'+i+'" aria-label="第 '+(i+1)+' 張"><img src="'+esc(im(u,300))+'" alt="" loading="lazy" decoding="async"></button>';}).join("")+'</div>':'');
+    (many?'<div class="pvthumbs" id="pvThumbs">'+imgs.map(function(u,i){return '<button type="button" class="pvt" data-g="'+i+'" aria-label="第 '+(i+1)+' 張"><img src="'+esc(u)+'" alt="" loading="lazy" decoding="async"></button>';}).join("")+'</div>':'');
   show(0);
 }
 function show(i){
   var n=G.imgs.length; if(!n)return; G.i=(i+n)%n;
-  var img=document.getElementById("pvImg"); img.src=im(G.imgs[G.i],2000); img.alt=G.title+"（第 "+(G.i+1)+" 張）";
+  var img=document.getElementById("pvImg"); img.src=G.imgs[G.i]; img.alt=G.title+"（第 "+(G.i+1)+" 張）";
   document.getElementById("pvCount").textContent=n>1?(G.i+1)+" / "+n:"";
   var th=document.getElementById("pvThumbs");
   if(th){[].forEach.call(th.children,function(b,k){var on=k===G.i;b.classList.toggle("on",on);b.setAttribute("aria-current",on?"true":"false");if(on&&b.scrollIntoView){var l=b.offsetLeft-(th.clientWidth-b.offsetWidth)/2;th.scrollTo?th.scrollTo({left:l,behavior:"smooth"}):(th.scrollLeft=l);}});}
-  if(n>1){var pre=new Image();pre.src=im(G.imgs[(G.i+1)%n],2000);}
+  if(n>1){var pre=new Image();pre.src=G.imgs[(G.i+1)%n];}
 }
 document.addEventListener("click",function(e){
   if(e.target.closest("#pvPrev"))show(G.i-1);
