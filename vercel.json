@@ -2,11 +2,53 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": false,
   "rewrites": [
-    { "source": "/admin", "destination": "https://shizhi-admin.vercel.app/admin" },
-    { "source": "/admin/", "destination": "https://shizhi-admin.vercel.app/admin" },
-    { "source": "/admin/:path*", "destination": "https://shizhi-admin.vercel.app/admin/:path*" }
+    {
+      "source": "/admin",
+      "destination": "https://shizhi-admin.vercel.app/admin"
+    },
+    {
+      "source": "/admin/",
+      "destination": "https://shizhi-admin.vercel.app/admin"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "https://shizhi-admin.vercel.app/admin/:path*"
+    }
   ],
   "headers": [
-    { "source": "/images/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }] }
-  ]
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
+      ]
+    }
+  ],
+  "images": {
+    "sizes": [
+      320,
+      640,
+      1080,
+      1600
+    ],
+    "formats": [
+      "image/avif",
+      "image/webp"
+    ],
+    "minimumCacheTTL": 2592000,
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "pubputvcmxujatttxzdt.supabase.co",
+        "pathname": "/storage/v1/object/public/website/**"
+      }
+    ],
+    "localPatterns": [
+      {
+        "pathname": "/images/**"
+      }
+    ]
+  }
 }

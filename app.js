@@ -4,10 +4,16 @@
 // 十秩自己的營運系統（官網 /admin 轉過去，同一個網址，不用跨網站）
 var OPS="/admin/api/public/website/shizhi";
 var ART={"住宅新成屋": "<svg viewBox=\"0 0 300 300\" fill=\"none\" stroke=\"#1a1816\" stroke-width=\"1.2\" aria-hidden=\"true\"><path d=\"M20 240 H280\"/><path d=\"M40 240 V200 Q40 186 54 186 H200 Q214 186 214 200 V240 M40 212 H214 M52 186 V160 Q52 150 62 150 H192 Q202 150 202 160 V186\"/><path d=\"M240 240 V120 M225 120 H255 L248 92 H232 Z\"/><path d=\"M70 120 H190 V60 H70 Z M130 60 V120\" stroke=\"#b9ad9a\"/></svg>", "老屋翻新": "<svg viewBox=\"0 0 300 300\" fill=\"none\" stroke=\"#1a1816\" stroke-width=\"1.2\" aria-hidden=\"true\"><path d=\"M20 250 H280\"/><path d=\"M90 250 V120 A60 60 0 0 1 210 120 V250\"/><path d=\"M104 250 V124 A46 46 0 0 1 196 124 V250\" stroke=\"#b9ad9a\"/><path d=\"M130 250 V222 H170 V250 M126 222 H174\"/><path d=\"M40 250 V60 M260 250 V60 M40 60 H260\" stroke=\"#b9ad9a\"/></svg>", "商業空間": "<svg viewBox=\"0 0 300 300\" fill=\"none\" stroke=\"#1a1816\" stroke-width=\"1.2\" aria-hidden=\"true\"><path d=\"M20 250 H280\"/><path d=\"M50 250 V170 H250 V250 M50 186 H250\"/><path d=\"M90 30 V100 M150 30 V100 M210 30 V100\"/><path d=\"M76 100 Q90 82 104 100 Z M136 100 Q150 82 164 100 Z M196 100 Q210 82 224 100 Z\"/><path d=\"M80 170 V154 H100 V170 M190 170 V148 Q190 140 198 140 H206 Q214 140 214 148 V170\" stroke=\"#b9ad9a\"/></svg>", "局部改造": "<svg viewBox=\"0 0 300 300\" fill=\"none\" stroke=\"#1a1816\" stroke-width=\"1.2\" aria-hidden=\"true\"><path d=\"M20 250 H280\"/><path d=\"M40 40 H260\"/><path d=\"M60 40 C54 120 70 180 56 250 M80 40 C74 130 92 190 78 250 M100 40 C96 120 108 200 100 250\"/><path d=\"M240 40 C246 120 230 180 244 250 M220 40 C226 130 208 190 222 250 M200 40 C204 120 192 200 200 250\"/><path d=\"M120 60 H180 V200 H120 Z M150 60 V200 M120 130 H180\" stroke=\"#b9ad9a\"/></svg>"};
+/* 照片縮小版：交給 Vercel 自動縮圖（依螢幕寬度給 320～1600 寬、自動轉成較小的 AVIF/WebP、放在離台灣近的主機）。
+   本機預覽沒有這個服務就用原圖；縮圖失敗也會自動換回原圖 */
+var IMGOPT=!/^(localhost|127\.)/.test(location.hostname);
+function im(u,w){if(!IMGOPT||!u||!/^(https:\/\/pubputvcmxujatttxzdt\.supabase\.co\/storage\/v1\/object\/public\/website\/|\/images\/)/.test(u))return u;return "/_vercel/image?url="+encodeURIComponent(u)+"&w="+w+"&q=72";}
+function srcset(u){var a=im(u,640);if(a===u)return "";return " srcset=\""+[640,1080,1600].map(function(w){return esc(im(u,w))+" "+w+"w";}).join(", ")+"\"";}
+document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.dataset.orig&&t.src.indexOf("/_vercel/image")>=0){t.removeAttribute("srcset");t.src=t.dataset.orig;}},true);
 function clean(s){s=String(s==null?"":s).trim(); return /^\[.*\]$/.test(s)?"":s;}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function pic(p){
-  if(p.cover){return '<img src="'+esc(p.cover)+'" alt="'+esc(p.title)+'" loading="lazy" decoding="async">';}
+  if(p.cover){return '<img src="'+esc(im(p.cover,640))+'"'+srcset(p.cover)+' sizes="(max-width:600px) 100vw, (max-width:960px) 50vw, 33vw" data-orig="'+esc(p.cover)+'" alt="'+esc(p.title)+'" loading="lazy" decoding="async">';}
   return ART[p.category]||ART["住宅新成屋"];
 }
 function meta(p){
@@ -87,16 +93,17 @@ function gal(imgs,title){
     '<img class="pvimg" id="pvImg" alt="" decoding="async">'+
     (many?'<button type="button" class="pvbtn prev" id="pvPrev" aria-label="上一張"><span aria-hidden="true">‹</span></button><button type="button" class="pvbtn next" id="pvNext" aria-label="下一張"><span aria-hidden="true">›</span></button>':'')+
     '<span class="pvcount" id="pvCount"></span></div>'+
-    (many?'<div class="pvthumbs" id="pvThumbs">'+imgs.map(function(u,i){return '<button type="button" class="pvt" data-g="'+i+'" aria-label="第 '+(i+1)+' 張"><img src="'+esc(u)+'" alt="" loading="lazy" decoding="async"></button>';}).join("")+'</div>':'');
+    (many?'<div class="pvthumbs" id="pvThumbs">'+imgs.map(function(u,i){return '<button type="button" class="pvt" data-g="'+i+'" aria-label="第 '+(i+1)+' 張"><img src="'+esc(im(u,320))+'" data-orig="'+esc(u)+'" alt="" loading="lazy" decoding="async"></button>';}).join("")+'</div>':'');
   show(0);
 }
+function big(u){return im(u,(window.innerWidth||1000)*(window.devicePixelRatio||1)>1300?1600:1080);}
 function show(i){
   var n=G.imgs.length; if(!n)return; G.i=(i+n)%n;
-  var img=document.getElementById("pvImg"); img.src=G.imgs[G.i]; img.alt=G.title+"（第 "+(G.i+1)+" 張）";
+  var img=document.getElementById("pvImg"); img.dataset.orig=G.imgs[G.i]; img.src=big(G.imgs[G.i]); img.alt=G.title+"（第 "+(G.i+1)+" 張）";
   document.getElementById("pvCount").textContent=n>1?(G.i+1)+" / "+n:"";
   var th=document.getElementById("pvThumbs");
   if(th){[].forEach.call(th.children,function(b,k){var on=k===G.i;b.classList.toggle("on",on);b.setAttribute("aria-current",on?"true":"false");if(on&&b.scrollIntoView){var l=b.offsetLeft-(th.clientWidth-b.offsetWidth)/2;th.scrollTo?th.scrollTo({left:l,behavior:"smooth"}):(th.scrollLeft=l);}});}
-  if(n>1){var pre=new Image();pre.src=G.imgs[(G.i+1)%n];}
+  if(n>1){var pre=new Image();pre.src=big(G.imgs[(G.i+1)%n]);}
 }
 document.addEventListener("click",function(e){
   if(e.target.closest("#pvPrev"))show(G.i-1);

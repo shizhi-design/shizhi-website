@@ -106,10 +106,10 @@ dialog#pd{scrollbar-gutter:stable both-edges}
 /* 手機：整個畫面都給作品，照片放最上面、左右滿版 */
 @media (max-width:600px){
 dialog#pd{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;scrollbar-gutter:auto}
-/* 關閉鈕放最下面中間：LINE、FB 內建瀏覽器右上角也有一個 X，放上面容易誤按關掉整個網站 */
-.pdx{position:fixed;top:auto;right:auto;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;width:auto;height:44px;padding:0 22px;display:flex;align-items:center;gap:8px;font-size:20px;line-height:1;color:var(--ink);background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:22px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+/* 關閉鈕做成手機最下方一整條白色底欄：LINE、FB 內建瀏覽器右上角也有一個 X，放上面容易誤按關掉整個網站 */
+.pdx{position:fixed;top:auto;right:0;left:0;bottom:0;transform:none;margin:0;width:100%;height:calc(56px + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom);display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;line-height:1;color:var(--ink);background:#fff;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}
 .pdx::after{content:"關閉";font-size:14px;letter-spacing:.2em;margin-right:-.2em}
-.pdbody{display:flex;flex-direction:column;padding:0 20px calc(90px + env(safe-area-inset-bottom))}
+.pdbody{display:flex;flex-direction:column;padding:0 20px calc(96px + env(safe-area-inset-bottom))}
 .pdgal{order:-1;margin:0 -20px 22px}
 .pv{height:auto;min-height:62vw;max-height:72dvh;background:#f1ece4}
 .pvimg{width:100%;max-height:72dvh}
