@@ -71,6 +71,8 @@ function openP(i){
   gal(imgs,p.title);
   var was=d.open;
   if(d.showModal){if(!was)d.showModal();} else d.setAttribute("open","");
+  // 打開時瀏覽器會把焦點放在關閉鈕上、出現外框，拿掉
+  var x=document.getElementById("pdClose"); if(document.activeElement===x)x.blur();
   // 打開作品時記一筆瀏覽紀錄：手機按「上一頁」只會關掉作品，回到官網原本的位置
   if(!was&&!(history.state&&history.state.pd))history.pushState({pd:1},"");
 }
