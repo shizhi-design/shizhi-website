@@ -69,7 +69,10 @@ function openP(i){
   showMat(p);
   var imgs=[]; if(p.cover)imgs.push(p.cover); (p.gallery||[]).forEach(function(g){var u=typeof g==="string"?g:(g&&g.image); if(u&&imgs.indexOf(u)<0)imgs.push(u);});
   gal(imgs,p.title);
-  if(d.showModal)d.showModal(); else d.setAttribute("open","");
+  var was=d.open;
+  if(d.showModal){if(!was)d.showModal();} else d.setAttribute("open","");
+  // 打開作品時記一筆瀏覽紀錄：手機按「上一頁」只會關掉作品，回到官網原本的位置
+  if(!was&&!(history.state&&history.state.pd))history.pushState({pd:1},"");
 }
 /* 作品照片：一次看一張，左右切換（按鈕、鍵盤方向鍵、手機左右滑），下方一排小圖可以直接點 */
 var G={imgs:[],i:0,title:""};
@@ -112,6 +115,10 @@ document.addEventListener("click",function(e){
 var pd=document.getElementById("pd");
 document.getElementById("pdClose").addEventListener("click",function(){pd.close();});
 pd.addEventListener("click",function(e){if(e.target===pd)pd.close();});
+// 按「上一頁」：關掉作品視窗
+window.addEventListener("popstate",function(){if(pd.open)pd.close();});
+// 用 X、點旁邊、按 Esc 關掉時，把剛剛那筆紀錄退掉，之後按「上一頁」才會正常回到前一頁
+pd.addEventListener("close",function(){if(history.state&&history.state.pd)history.back();});
 
 function applySite(d){
   document.querySelectorAll("[data-site]").forEach(function(el){var v=d[el.getAttribute("data-site")]; if(v==null||v==="")return; el.textContent=v; var k=el.getAttribute("data-kind"); if(k==="tel")el.href="tel:"+String(v).replace(/[^0-9+]/g,""); if(k==="mail")el.href="mailto:"+v; if(k==="map")el.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(v);});
