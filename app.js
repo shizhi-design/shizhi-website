@@ -13,7 +13,7 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
 function clean(s){s=String(s==null?"":s).trim(); return /^\[.*\]$/.test(s)?"":s;}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function pic(p){
-  if(p.cover){return '<img src="'+esc(im(p.cover,640))+'"'+srcset(p.cover)+' sizes="(max-width:600px) 100vw, (max-width:960px) 50vw, 33vw" data-orig="'+esc(p.cover)+'" alt="'+esc(p.title)+'" loading="lazy" decoding="async">';}
+  if(p.cover){return '<img src="'+esc(im(p.cover,640))+'"'+srcset(p.cover)+' sizes="(max-width:600px) 100vw, (max-width:960px) 50vw, 33vw" data-orig="'+esc(p.cover)+'" alt="'+esc([p.title,p.category?p.category+'室內設計':'室內設計','十秩設計'].filter(Boolean).join('｜'))+'" loading="lazy" decoding="async">';}
   return ART[p.category]||ART["住宅新成屋"];
 }
 function meta(p){
@@ -90,7 +90,7 @@ function gal(imgs,title){
   if(!imgs.length){box.innerHTML="";return;}
   var many=imgs.length>1;
   box.innerHTML='<div class="pv">'+
-    '<img class="pvimg" id="pvImg" alt="" decoding="async">'+
+    '<img class="pvimg" id="pvImg" alt="'+esc((title||'')+' 室內設計作品照片')+'" decoding="async">'+
     (many?'<button type="button" class="pvbtn prev" id="pvPrev" aria-label="上一張"><span aria-hidden="true">‹</span></button><button type="button" class="pvbtn next" id="pvNext" aria-label="下一張"><span aria-hidden="true">›</span></button>':'')+
     '<span class="pvcount" id="pvCount"></span></div>'+
     (many?'<div class="pvthumbs" id="pvThumbs">'+imgs.map(function(u,i){return '<button type="button" class="pvt" data-g="'+i+'" aria-label="第 '+(i+1)+' 張"><img src="'+esc(im(u,320))+'" data-orig="'+esc(u)+'" alt="" loading="lazy" decoding="async"></button>';}).join("")+'</div>':'');
