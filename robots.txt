@@ -1,4 +1,4 @@
 User-agent: *
 Disallow: /admin/
 
-Sitemap: https://shizhi.com.tw/sitemap.xml
+Sitemap: https://www.shizhi.com.tw/sitemap.xml
